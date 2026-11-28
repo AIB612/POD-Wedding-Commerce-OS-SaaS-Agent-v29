@@ -7,7 +7,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { tenantContext, userContext } from "./auth.js";
 import { accountRouter } from "./routes/account.js";
-import { securityHeaders, errorHandler, notFound, cspReport, rateLimit } from "./http/middleware.js";
+import { securityHeaders, canonicalHostRedirect, errorHandler, notFound, cspReport, rateLimit } from "./http/middleware.js";
 import webhooks from "./routes/webhooks.js";
 import shopifyApp from "./routes/shopify-app.js";
 import { shopifyAgentRouter } from "./shopify-agent/routes.js";
@@ -35,6 +35,9 @@ export async function createApp({ root = projectRoot, generatedDir = path.join(p
   const app = express();
   app.disable("x-powered-by");
   if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY === "true" ? true : process.env.TRUST_PROXY);
+
+  // www.pod / www.podai -> apex 301, before anything else is served.
+  app.use(canonicalHostRedirect);
 
   const origins = (process.env.CORS_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
   const corsMw = cors(origins.length ? { origin: origins } : undefined);

@@ -10,7 +10,7 @@ const HTML = { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/
 const result = {};
 try {
   let r = await fetch(base + "/does-not-exist", { headers: HTML }); assert.equal(r.status, 404); assert.match(r.headers.get("content-type"), /text\/html/);
-  const page = await r.text(); assert.match(page, /Page not found/); assert.match(page, /© 2026 POD\.AI/); assert.match(page, /noindex/); assert.ok(!/@gmail|Chenxue|Branny/i.test(page));
+  const page = await r.text(); assert.match(page, /Page not found/); assert.match(page, /© 2026 POD</); assert.doesNotMatch(page, /POD\.AI/); assert.match(page, /noindex/); assert.ok(!/@gmail|Chenxue|Branny/i.test(page));
   for (const p of ["/api/nope", "/shopify-agent/nope", "/.env", "/server/app.js", "/missing.js", "/missing.png"]) {
     r = await fetch(base + p, { headers: HTML }); assert.equal(r.status, 404, p); assert.match(r.headers.get("content-type"), /json/, p); assert.deepEqual(await r.json(), { error: "not_found" }, p);
   }

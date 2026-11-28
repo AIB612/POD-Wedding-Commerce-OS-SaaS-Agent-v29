@@ -86,12 +86,27 @@ export function parseJsonBuffer(buf) {
   try { return JSON.parse(Buffer.isBuffer(buf) ? buf.toString("utf8") || "{}" : "{}"); } catch { return null; }
 }
 
+
+/** 301 www.pod / www.podai to the matching non-www host, keeping path and query.
+ *  Canonical hosts in sitemap and hreflang are already non-www. TLS for www is a host-side AutoSSL matter. */
+const WWW_TO_APEX = new Map([
+  ["www.pod.swisspro.site", "pod.swisspro.site"],
+  ["www.podai.swisspro.site", "podai.swisspro.site"],
+]);
+export function canonicalHostRedirect(req, res, next) {
+  const host = String(req.hostname || "").toLowerCase();
+  const apex = WWW_TO_APEX.get(host);
+  if (!apex) return next();
+  const pathAndQuery = req.originalUrl || "/";
+  return res.redirect(301, `https://${apex}${pathAndQuery}`);
+}
+
 // API / machine paths keep the JSON 404; browsers asking for a page get a small friendly HTML page instead.
 const MACHINE_PATH = /^\/(api|shopify-agent|shopify|pod-agent|webhooks|generated|apps\/|\.well-known)(\/|$)|\.(json|js|mjs|css|map|txt|xml|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|pdf|zip|env)$/i;
 const PODAI_HOSTS = new Set(["podai.swisspro.site", "www.podai.swisspro.site"]);
 function notFoundPage(req) {
   const podai = PODAI_HOSTS.has(String(req.hostname || "").toLowerCase());
-  const brand = podai ? "Pod.AI" : "POD.AI";
+  const brand = podai ? "Pod.AI" : "POD";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Page not found · ${brand}</title><link rel="icon" href="/favicon.svg?v=20261109f" type="image/svg+xml">
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#faf7f2;color:#1f1d1a;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:center;padding:24px}
@@ -99,7 +114,7 @@ main{max-width:460px}h1{font-size:28px;margin:0 0 8px}p{color:#5d574f;margin:0 0
 a.btn{display:inline-block;margin-top:18px;padding:11px 22px;border-radius:999px;background:#1f1d1a;color:#fff;text-decoration:none;font-weight:600}footer{margin-top:36px;font-size:12px;color:#9a8f80}</style></head>
 <body><main><div class="code">404</div><h1>Page not found</h1><p>The page you are looking for doesn't exist or has moved.</p>
 <p lang="de">Diese Seite gibt es nicht (mehr).</p><p lang="zh">页面不存在或已移动。</p>
-<a class="btn" href="/">${podai ? "Go to Pod.AI" : "Back to the shop"}</a><footer>© 2026 POD.AI</footer></main></body></html>`;
+<a class="btn" href="/">${podai ? "Go to Pod.AI" : "Back to the shop"}</a><footer>© 2026 ${podai ? "Pod.AI" : "POD"}</footer></main></body></html>`;
 }
 export function notFound(req, res) {
   const wantsHtml = (req.method === "GET" || req.method === "HEAD") && !MACHINE_PATH.test(req.path) && req.accepts(["json", "html"]) === "html";
