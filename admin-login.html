@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="robots" content="noindex,nofollow"/>
-<title>POD.AI Admin · Sign in</title>
+<title>POD Admin · Sign in</title>
 <link rel="icon" href="/favicon.svg?v=20261109f"/>
 <style>
 :root{--p:#1677ff;--ph:#4096ff;--err:#ff4d4f;--t:rgba(0,0,0,.88);--t2:rgba(0,0,0,.55);--b:#d9d9d9;--r:8px}
@@ -30,7 +30,7 @@ button.go:hover{background:var(--ph)}button.go:disabled{opacity:.6;cursor:defaul
 </head>
 <body>
 <main class="card">
-  <div class="top"><div class="brand"><div class="logo">P</div>POD.AI Admin</div>
+  <div class="top"><div class="brand"><div class="logo">P</div>POD Admin</div>
     <div class="lang"><button data-l="zh">中文</button><button data-l="en">EN</button><button data-l="de">DE</button></div></div>
   <h1 data-i="title"></h1><p class="sub" data-i="sub"></p>
   <form id="f" autocomplete="on">
@@ -42,6 +42,12 @@ button.go:hover{background:var(--ph)}button.go:disabled{opacity:.6;cursor:defaul
   <div class="foot" data-i="foot"></div>
 </main>
 <script>
+(function(){
+  var b=/(?:^|\.)podai\.swisspro\.site$/i.test(location.hostname)?"Pod.AI":"POD";
+  document.title=b+" Admin · Sign in";
+  var el=document.querySelector(".brand");
+  if(el){ var logo=el.querySelector(".logo"); el.innerHTML=""; if(logo) el.appendChild(logo); el.appendChild(document.createTextNode(b+" Admin")); }
+})();
 const S={zh:{title:'登录后台',sub:'请输入管理员账号和密码',user:'用户名',pass:'密码',btn:'登录',busy:'登录中…',bad:'用户名或密码错误',many:'尝试次数过多，请 15 分钟后再试',err:'登录失败，请稍后再试',foot:'Wedding Commerce OS · 安全会话'},
 en:{title:'Sign in to admin',sub:'Enter your admin username and password',user:'Username',pass:'Password',btn:'Sign in',busy:'Signing in…',bad:'Wrong username or password',many:'Too many attempts. Try again in 15 minutes.',err:'Sign-in failed, please try again',foot:'Wedding Commerce OS · secure session'},
 de:{title:'Admin-Anmeldung',sub:'Benutzername und Passwort eingeben',user:'Benutzername',pass:'Passwort',btn:'Anmelden',busy:'Anmelden…',bad:'Benutzername oder Passwort falsch',many:'Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.',err:'Anmeldung fehlgeschlagen',foot:'Wedding Commerce OS · sichere Sitzung'}};

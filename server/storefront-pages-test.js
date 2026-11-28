@@ -24,9 +24,17 @@ try {
   }
   result.shared_header_footer = "pass";
 
-  // Brand: one name; header.js carries it, old per-page variants are gone.
+  // Brand is host-aware: POD on pod.swisspro.site, Pod.AI on podai.swisspro.site.
   const hdr = (await get("/header.js")).text;
-  assert.match(hdr, /POD.AI/); assert.match(hdr, /pod-market-v1/);
+  assert.match(hdr, /pod-market-v1/);
+  assert.match(hdr, /podai\\.swisspro\\.site/);
+  assert.match(hdr, /"Pod\.AI"/);
+  assert.match(hdr, /"POD"/);
+  assert.doesNotMatch(hdr, /aria-label="POD\.AI/);
+  assert.doesNotMatch(hdr, />POD\.AI<\/b>/);
+  assert.match(hdr, /ASK="Ask Pod\.AI"/);
+  assert.doesNotMatch(hdr, /ASK="Ask "\+BRAND/);
+  assert.doesNotMatch(hdr, />Ask POD\.AI</);
   for (const f of ["index.html", "home-app.js", "home-wedding-site.js", "studio.html", "checkout.html", "payment-success.html", "account.html", "proof.html"]) {
     const s = fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     assert.doesNotMatch(s, /POD WEDDING STUDIO|<b>POD STUDIO<\/b>/, f);

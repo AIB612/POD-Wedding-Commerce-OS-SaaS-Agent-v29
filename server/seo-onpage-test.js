@@ -130,6 +130,32 @@ try {
   const nf2 = await req({ urlPath: "/nope-page", host: "podai.swisspro.site" });
   assert.equal(nf2.status, 404); assert.match(title(nf2.text), /· Pod\.AI$/); assert.match(nf2.text, /© 2026 Pod\.AI</);
   result.not_found_brands = "pass";
+  // Visible UI: header, chat and i18n are host-aware; no leftover 'POD.AI' literals in the rendered fallbacks.
+  const hdrSrc = (await req({ urlPath: "/header.js", host: "pod.swisspro.site" })).text;
+  assert.match(hdrSrc, /"Pod\.AI"/);
+  assert.match(hdrSrc, /"POD"/);
+  assert.doesNotMatch(hdrSrc, /aria-label="POD\.AI/);
+  assert.doesNotMatch(hdrSrc, />POD\.AI<\/b>/);
+  const chatSrc = (await req({ urlPath: "/home-chat.js", host: "pod.swisspro.site" })).text;
+  assert.match(chatSrc, /ASSISTANT="Pod\.AI"/);
+  assert.match(chatSrc, /Ask Pod\.AI/);
+  assert.doesNotMatch(chatSrc, /ASSISTANT="POD"/);
+  assert.doesNotMatch(chatSrc, />POD\.AI assistant</);
+  const i18nSrc = (await req({ urlPath: "/i18n.js", host: "pod.swisspro.site" })).text;
+  assert.match(i18nSrc, /applyAssistantName/);
+  assert.match(i18nSrc, /join\("Pod\.AI"\)/);
+  assert.match(i18nSrc, /en:'Ask Pod\.AI'/);
+  // pricing keys on podai stay Pod.AI (not rewritten from POD.AI).
+  assert.match(i18nSrc, /en:'Pod\.AI pricing'/);
+  const login = (await req({ urlPath: "/admin-login.html", host: "pod.swisspro.site" })).text;
+  assert.match(login, /<title>POD Admin · Sign in<\/title>/);
+  assert.match(login, />POD Admin</);
+  assert.doesNotMatch(login, />POD\.AI Admin</);
+  const adminPage = (await req({ urlPath: "/admin", host: "pod.swisspro.site" })).text;
+  assert.match(adminPage, /Pod\.AI Agent:/);
+  assert.doesNotMatch(adminPage, /POD\.AI Agent:/);
+  result.visible_ui_brands = "pass";
+
 
   const podaiHome = await req({ urlPath: "/", host: "podai.swisspro.site" });
   assert.equal(podaiHome.status, 200);

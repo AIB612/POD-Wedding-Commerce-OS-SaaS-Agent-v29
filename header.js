@@ -2,7 +2,7 @@
    Usage (top of <body>, loaded synchronously so #cartBtn exists before cart.js runs):
      <div id="site-header" data-cart data-variant="checkout|studio"> [optional children with data-slot="actions" or data-header-menu] </div>
      <script src="/header.js"></script>
-   - Brand: "POD.AI" (one name everywhere).
+   - Brand: "POD" on pod.swisspro.site, "Pod.AI" on podai.swisspro.site.
    - Market (CH · CHF / EU · EUR) is ONE shared selection in localStorage ("pod-market-v1"), read by home, studio, cart and checkout
      through window.PODMarket. It is kept in sync with the checkout country ("pod-checkout-v1"): CH/LI -> CH (CHF), other countries -> EU (EUR).
    - Guest order lookup lives at /account#find-order. */
@@ -51,6 +51,8 @@
   "@media(max-width:720px){.sh.topbar{padding:8px 12px;min-height:56px;height:auto;flex-wrap:wrap;gap:8px}.sh .brand{gap:8px}.sh .logo{width:34px;height:34px;border-radius:10px}.sh .logo img,.sh .logo svg{width:34px;height:34px;object-fit:contain}.sh .brand b{font-size:12px;white-space:nowrap;letter-spacing:.03em}.sh .brand span{display:none}.sh .topbar-row2{grid-column:1/-1;grid-row:2;display:flex;gap:6px;min-width:0}.sh-market{padding:5px 24px 5px 10px;font-size:11px;background-position:right 8px center}.sh .sh-left{gap:8px}.sh .sh-ai{padding:6px 10px 6px 9px;font-size:12px}}";
   var ICON_AI='<img src="/assets/brand/mark-160.png?v=20261109e" width="18" height="18" alt="" style="border-radius:5px;display:block">';
   var ICON_CART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+  var BRAND=/(?:^|\.)podai\.swisspro\.site$/i.test(location.hostname)?"Pod.AI":"POD";
+  var ASK="Ask Pod.AI";
   function marketSelect(){return ""}
   function _unusedMarketSelect(){var v=Market.get();return '<select class="sh-market" aria-label="Market and currency">'+Object.keys(MARKETS).map(function(id){var m=MARKETS[id];return '<option value="'+id+'"'+(id===v?' selected':'')+'>'+m.flag+' '+id+' · '+m.currency+'</option>'}).join("")+'</select>'}
   function mount(host){
@@ -64,12 +66,12 @@
     var cartBtn=cart?'<button class="cart-btn" id="cartBtn" type="button" aria-haspopup="dialog" aria-controls="cartPanel">'+ICON_CART+'<span class="cart-btn-label" data-i18n="cart.button">Cart</span><span class="cart-badge" id="cartCount" data-n="0">0</span></button>':'';
     var h=document.createElement("header");h.className="sh topbar";h.setAttribute("data-variant",variant);
     if(isHome){
-      // "Ask POD.AI" entry next to the brand: swaps the hero image for the inline chat panel (home-chat.js). No floating bubble.
-      h.innerHTML='<div class="sh-left"><a class="brand sh-brand" href="/" aria-label="POD.AI — home"><span class="logo" aria-hidden="true"><img src="/assets/brand/mark-160.png?v=20261109e" width="40" height="40" alt="" decoding="async"></span><div><b class="sh-name sh-wordmark">POD.AI</b>'+sub+'</div></a>'+
-        '<button class="sh-ai" id="shAiBtn" type="button" aria-controls="heroChat" aria-expanded="false">'+ICON_AI+'<span data-i18n="hdr.ai">Ask POD.AI</span></button></div>'+
+      // "Ask Pod.AI" opens the site chat assistant (always named Pod.AI). Brand wordmark is POD on pod.swisspro.site, Pod.AI on podai.
+      h.innerHTML='<div class="sh-left"><a class="brand sh-brand" href="/" aria-label="'+BRAND+' — home"><span class="logo" aria-hidden="true"><img src="/assets/brand/mark-160.png?v=20261109e" width="40" height="40" alt="" decoding="async"></span><div><b class="sh-name sh-wordmark">'+BRAND+'</b>'+sub+'</div></a>'+
+        '<button class="sh-ai" id="shAiBtn" type="button" aria-controls="heroChat" aria-expanded="false">'+ICON_AI+'<span data-i18n="hdr.ai">'+ASK+'</span></button></div>'+
         '<div class="actions sh-act"><div class="lang-switch" data-lang-switch></div><div class="topbar-row2 sh-slot">'+marketSelect()+'</div>'+cartBtn+'</div>';
     }else{
-      h.innerHTML='<a class="brand sh-brand" href="/" aria-label="POD.AI — home"><span class="logo" aria-hidden="true"><img src="/assets/brand/mark-160.png?v=20261109e" width="40" height="40" alt="" decoding="async"></span><div><b class="sh-name sh-wordmark">POD.AI</b>'+sub+'</div></a>'+
+      h.innerHTML='<a class="brand sh-brand" href="/" aria-label="'+BRAND+' — home"><span class="logo" aria-hidden="true"><img src="/assets/brand/mark-160.png?v=20261109e" width="40" height="40" alt="" decoding="async"></span><div><b class="sh-name sh-wordmark">'+BRAND+'</b>'+sub+'</div></a>'+
         '<div class="actions sh-act">'+
         (variant==="checkout"?'<span class="sh-secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="co.secure">Secure checkout</span></span>':'<div class="sh-slot"></div>')+
         marketSelect()+'<div class="lang-switch" data-lang-switch></div>'+back+

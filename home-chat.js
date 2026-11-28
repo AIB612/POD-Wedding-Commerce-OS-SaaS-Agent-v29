@@ -1,10 +1,11 @@
-/* Homepage inline chat (POD.AI Agent). Opened from the "Ask POD.AI" entry next to the brand in the header
+/* Homepage inline chat (Pod.AI assistant). Opened from the "Ask Pod.AI" entry next to the brand in the header
    (header.js #shAiBtn): the hero image area (#stage) swaps to this panel; "Back to the scene" / Esc restores the image.
    No floating bubble. Talks to POST /api/pod-agent/chat (server/pod-agent/customer). All text is rendered with
    textContent; links are only same-site paths or https URLs. Transcript lives in localStorage for 7 days ("New chat" clears it).
    Answers appear with a short typing indicator and a progressive word reveal (instant with prefers-reduced-motion);
    **bold**, [label](/path) links and "- " lists are rendered as DOM nodes (never innerHTML). */
 (function(){
+  var ASSISTANT="Pod.AI";
   "use strict";
   var KEY="wedai-chat-v2",OLD="wedai-chat-v1",TTL=7*864e5,stage=document.getElementById("stage");
   if(!stage)return;
@@ -55,9 +56,9 @@
   "@media(max-height:620px){.hc-id span,.hc-priv{display:none}.hc-form textarea{min-height:40px}}";
   var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
-  var el=document.createElement("section");el.className="hero-chat";el.id="heroChat";el.setAttribute("role","region");el.setAttribute("aria-label","POD.AI assistant");el.setAttribute("data-no-translate","");
+  var el=document.createElement("section");el.className="hero-chat";el.id="heroChat";el.setAttribute("role","region");el.setAttribute("aria-label",ASSISTANT+" assistant");el.setAttribute("data-no-translate","");
   el.innerHTML='<div class="hc-head"><button class="hc-back" type="button" data-hc="back" aria-label="Back to the scene"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-hck="hc.back">Back to the scene</span></button>'+
-    '<div class="hc-id"><img class="hc-av" src="/assets/brand/mark-160.png?v=20261109e" width="32" height="32" alt=""><div><b data-hck="hc.title">POD.AI assistant</b><span data-hck="hc.sub">Product ideas · prices &amp; shipping · order status</span></div></div><button class="hc-new" type="button" data-hc="new" data-hck="hc.new">New chat</button></div>'+
+    '<div class="hc-id"><img class="hc-av" src="/assets/brand/mark-160.png?v=20261109e" width="32" height="32" alt=""><div><b data-hck="hc.title">'+ASSISTANT+' assistant</b><span data-hck="hc.sub">Product ideas · prices &amp; shipping · order status</span></div></div><button class="hc-new" type="button" data-hc="new" data-hck="hc.new">New chat</button></div>'+
     '<div class="hc-msgs" data-hc="msgs" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div><div class="hc-chips" data-hc="chips" role="group" aria-label="Suggestions"></div>'+
     '<form class="hc-form" data-hc="form"><textarea rows="1" data-hc="input" maxlength="1000" aria-label="Message" enterkeyhint="send" autocomplete="off" autocapitalize="sentences"></textarea><button class="hc-send" data-hc="send" type="submit" data-hck="hc.send">Send</button><div class="hc-priv" data-hck="hc.privacy">Never share card details or passwords in the chat.</div></form>';
   stage.appendChild(el);
@@ -90,11 +91,11 @@
   function fmtD(iso){if(!iso)return "";try{return new Date(iso+"T12:00:00Z").toLocaleDateString(lang()==="zh"?"zh-CN":lang()==="de"?"de-CH":"en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}catch(e){return iso}}
   function h(tag,cls,text){var x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
   // "Contact us" → e-mail form → ticket POD-T-… (POST /api/pod-agent/ticket); texts in the conversation language.
-  var CF={en:{cta:"Contact us",title:"Contact our team",email:"Your e-mail",name:"Name (optional)",msg:"Message (optional)",consent:"I agree that POD.AI stores my e-mail and this chat to answer my request.",privacy:"Privacy",send:"Send to our team",bad:"Please enter a valid e-mail and tick the box.",fail:"Sorry, that didn't work. Please try again or e-mail support@swisspro.site."},
-    de:{cta:"Kontakt",title:"Unser Team kontaktieren",email:"Ihre E-Mail",name:"Name (optional)",msg:"Nachricht (optional)",consent:"Ich bin einverstanden, dass POD.AI meine E-Mail und diesen Chat speichert, um meine Anfrage zu beantworten.",privacy:"Datenschutz",send:"An das Team senden",bad:"Bitte gültige E-Mail eingeben und das Kästchen ankreuzen.",fail:"Das hat leider nicht geklappt. Bitte erneut versuchen oder an support@swisspro.site schreiben."},
-    fr:{cta:"Nous contacter",title:"Contacter notre équipe",email:"Votre e-mail",name:"Nom (facultatif)",msg:"Message (facultatif)",consent:"J'accepte que POD.AI conserve mon e-mail et cette conversation pour répondre à ma demande.",privacy:"Confidentialité",send:"Envoyer à l'équipe",bad:"Indiquez un e-mail valide et cochez la case.",fail:"Désolé, cela n'a pas fonctionné. Réessayez ou écrivez à support@swisspro.site."},
-    it:{cta:"Contattaci",title:"Contatta il nostro team",email:"La sua e-mail",name:"Nome (facoltativo)",msg:"Messaggio (facoltativo)",consent:"Accetto che POD.AI conservi la mia e-mail e questa chat per rispondere alla mia richiesta.",privacy:"Privacy",send:"Invia al team",bad:"Inserisca un'e-mail valida e spunti la casella.",fail:"Non ha funzionato. Riprovi o scriva a support@swisspro.site."},
-    zh:{cta:"联系我们",title:"联系我们的团队",email:"您的邮箱",name:"称呼（可选）",msg:"留言（可选）",consent:"我同意 POD.AI 保存我的邮箱和本次对话，用于回复我的咨询。",privacy:"隐私政策",send:"提交给团队",bad:"请填写有效邮箱并勾选同意。",fail:"抱歉，提交失败。请重试或发邮件到 support@swisspro.site。"}};
+  var CF={en:{cta:"Contact us",title:"Contact our team",email:"Your e-mail",name:"Name (optional)",msg:"Message (optional)",consent:"I agree that "+ASSISTANT+" stores my e-mail and this chat to answer my request.",privacy:"Privacy",send:"Send to our team",bad:"Please enter a valid e-mail and tick the box.",fail:"Sorry, that didn't work. Please try again or e-mail support@swisspro.site."},
+    de:{cta:"Kontakt",title:"Unser Team kontaktieren",email:"Ihre E-Mail",name:"Name (optional)",msg:"Nachricht (optional)",consent:"Ich bin einverstanden, dass "+ASSISTANT+" meine E-Mail und diesen Chat speichert, um meine Anfrage zu beantworten.",privacy:"Datenschutz",send:"An das Team senden",bad:"Bitte gültige E-Mail eingeben und das Kästchen ankreuzen.",fail:"Das hat leider nicht geklappt. Bitte erneut versuchen oder an support@swisspro.site schreiben."},
+    fr:{cta:"Nous contacter",title:"Contacter notre équipe",email:"Votre e-mail",name:"Nom (facultatif)",msg:"Message (facultatif)",consent:"J'accepte que "+ASSISTANT+" conserve mon e-mail et cette conversation pour répondre à ma demande.",privacy:"Confidentialité",send:"Envoyer à l'équipe",bad:"Indiquez un e-mail valide et cochez la case.",fail:"Désolé, cela n'a pas fonctionné. Réessayez ou écrivez à support@swisspro.site."},
+    it:{cta:"Contattaci",title:"Contatta il nostro team",email:"La sua e-mail",name:"Nome (facoltativo)",msg:"Messaggio (facoltativo)",consent:"Accetto che "+ASSISTANT+" conservi la mia e-mail e questa chat per rispondere alla mia richiesta.",privacy:"Privacy",send:"Invia al team",bad:"Inserisca un'e-mail valida e spunti la casella.",fail:"Non ha funzionato. Riprovi o scriva a support@swisspro.site."},
+    zh:{cta:"联系我们",title:"联系我们的团队",email:"您的邮箱",name:"称呼（可选）",msg:"留言（可选）",consent:"我同意 "+ASSISTANT+" 保存我的邮箱和本次对话，用于回复我的咨询。",privacy:"隐私政策",send:"提交给团队",bad:"请填写有效邮箱并勾选同意。",fail:"抱歉，提交失败。请重试或发邮件到 support@swisspro.site。"}};
   function cl(){var l=S.lang||glang();return CF[l]?l:"en"}
   function contactForm(u){
     var T=CF[cl()],box=h("form","hc-box hc-cform");box.noValidate=true;box.appendChild(h("h4",null,T.title));
@@ -144,10 +145,10 @@
     return d;
   }
   var CHIPS={fr:["Livraison en Suisse pour 10 faire-part","Idées de cadeaux pour les invités","Quel est le délai de livraison ?","Suivre ma commande"],it:["Spedizione in Svizzera per 10 inviti","Idee per bomboniere","Quanto ci vuole per la consegna?","Traccia il mio ordine"],en:["Shipping to Switzerland for 10 invitations","Recommend wedding favours","How long does delivery take?","Track my order"],zh:["10 份邀请卡寄到瑞士运费多少","推荐婚礼伴手礼","多久能送达？","查询我的订单"],de:["Versand in die Schweiz für 10 Einladungen","Gastgeschenke empfehlen","Wie lange dauert die Lieferung?","Meine Bestellung verfolgen"]};
-  var HELLO={fr:"Bonjour ! Je suis l'assistant POD.AI. Je peux vous proposer des produits, calculer prix et livraison, et suivre votre commande.",it:"Ciao! Sono l'assistente POD.AI. Posso suggerirle prodotti, calcolare prezzi e spedizione e seguire il suo ordine."};
+  var HELLO={fr:"Bonjour ! Je suis l'assistant "+ASSISTANT+". Je peux vous proposer des produits, calculer prix et livraison, et suivre votre commande.",it:"Ciao! Sono l'assistente "+ASSISTANT+". Posso suggerirle prodotti, calcolare prezzi e spedizione e seguire il suo ordine."};
   // UI languages are zh/en/de; an English UI in a French / Italian browser greets in that language.
   function glang(){var l=lang();if(l==="en"){var n=String(navigator.language||"").slice(0,2).toLowerCase();if(HELLO[n])return n}return l}
-  function greet(){msgs.textContent="";if(!S.msgs.length){var g=glang();addMsg({role:"assistant",text:HELLO[g]||K("hc.hello","Hi! I'm the POD.AI assistant.")},false);setChips(CHIPS[g]||CHIPS.en)}else{S.msgs.forEach(function(m){addMsg(m,false)});var last=S.msgs[S.msgs.length-1];setChips(last&&last.chips||[])}}
+  function greet(){msgs.textContent="";if(!S.msgs.length){var g=glang();addMsg({role:"assistant",text:HELLO[g]||K("hc.hello","Hi! I'm the "+ASSISTANT+" assistant.")},false);setChips(CHIPS[g]||CHIPS.en)}else{S.msgs.forEach(function(m){addMsg(m,false)});var last=S.msgs[S.msgs.length-1];setChips(last&&last.chips||[])}}
   function country(){try{return window.PODMarket&&PODMarket.country()||""}catch(e){return ""}}
   function typing(){var t=h("div","hc-m a typing hc-in");t.setAttribute("role","status");t.setAttribute("aria-label",K("hc.thinking","Checking…"));for(var i=0;i<3;i++)t.appendChild(document.createElement("i"));msgs.appendChild(t);toBottom(true);return t}
   function fail(text,t,busyErr){t.remove();var d=addMsg({role:"assistant",err:true,text:navigator.onLine===false?K("hc.offline","You seem to be offline — check your connection and try again."):busyErr?K("hc.slow","You're sending messages quickly — please wait a few seconds, then try again."):K("hc.error","Sorry, the assistant is unreachable right now. Please try again.")},false);
